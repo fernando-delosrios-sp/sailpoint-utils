@@ -1406,6 +1406,16 @@
         "id": "CITY-BROADWAY_MEETING_ROOMS",
         "name": "Broadway Meeting Rooms",
         "description": "New York meeting rooms"
+      },
+      {
+        "id": "CITY-BURJ_KHALIFA_BADGE",
+        "name": "Burj Khalifa Badge",
+        "description": "Dubai Burj Khalifa campus badge"
+      },
+      {
+        "id": "CITY-DIFC_MEETING_ROOMS",
+        "name": "DIFC Meeting Rooms",
+        "description": "Dubai DIFC meeting rooms"
       }
     ],
     "customer360": [
@@ -8646,6 +8656,16 @@
         "entitlementIds": [
           "CITY-HUDSON_BADGE_GATE",
           "CITY-BROADWAY_MEETING_ROOMS"
+        ]
+      },
+      {
+        "name": "Dubai",
+        "description": "Workplace access for identities in Dubai",
+        "attribute": "city",
+        "attributeValue": "Dubai",
+        "entitlementIds": [
+          "CITY-BURJ_KHALIFA_BADGE",
+          "CITY-DIFC_MEETING_ROOMS"
         ]
       }
     ]

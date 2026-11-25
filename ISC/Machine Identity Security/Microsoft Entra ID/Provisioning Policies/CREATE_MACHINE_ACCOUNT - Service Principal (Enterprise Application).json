@@ -2,7 +2,7 @@
   "name": "Service Principal (Enterprise Application)",
   "description": "Creates a Microsoft Entra application service principal from the machine-account request form. Only create-time attributes are mapped; post-create PATCH attributes are omitted so the connector stays within its 60s command timeout.",
   "usageType": "CREATE_MACHINE_ACCOUNT",
-  "subtypeId": "c7b84369-6870-4473-9ec0-aff247cbea31",
+  "subtypeId": "3ce77ea3-23d3-4f70-bc9e-16852758fbbe",
   "fields": [
     {
       "attributes": {},

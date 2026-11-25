@@ -32,7 +32,7 @@ Assert-True ($sourceNames -notcontains 'Title Toolkit') 'Title Toolkit is not us
 
 Assert-Equal 37 @($model['departmentRoles']).Count '37 department roles'
 Assert-equal 157 @($model['titleRoles']).Count '157 title roles'
-Assert-equal 10 @($model['workplaceRole']['dimensions']).Count '10 city dimensions'
+Assert-equal 11 @($model['workplaceRole']['dimensions']).Count '11 city dimensions'
 Assert-equal 10 @($model['entitlements']['customer360']).Count '10 Customer 360 entitlements'
 Assert-equal 10 @($model['requestableAccessProfiles']).Count '10 Customer 360 requestable access profiles'
 Assert-equal 5 @($model['sodViolationRoles']).Count '5 SoD violation demo roles'
@@ -213,7 +213,7 @@ $officeRows = @($bootstrap.Results | Where-Object { $_.Kind -eq 'role' -and $_.N
 Assert-equal 1 $officeRows.Count 'office user role in bootstrap results'
 Assert-equal 'would-create' $officeRows[0].Status 'office user would-create'
 $dimRows = @($bootstrap.Results | Where-Object { $_.Kind -eq 'dimension' })
-Assert-equal 10 $dimRows.Count 'ten city dimensions planned'
+Assert-equal 11 $dimRows.Count 'eleven city dimensions planned'
 $customerProfileRows = @($bootstrap.Results | Where-Object { $_.Kind -eq 'access-profile' })
 Assert-equal 10 $customerProfileRows.Count 'ten requestable Customer 360 access profiles planned'
 Assert-True (@($customerProfileRows | Where-Object { $_.Status -eq 'would-create' }).Count -eq 10) 'Customer 360 access profiles would create'

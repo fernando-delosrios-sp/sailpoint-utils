@@ -76,8 +76,9 @@ SIGNATURE = "$mailOrgName"
 _FORBIDDEN_IN_STRINGS = re.compile(r'["#]')
 
 # ISC sanitizes the body on save: HTML attributes (width, align, valign, bgcolor, cellpadding...)
-# are dropped, and on non-table tags CSS such as display/overflow/opacity is removed.
-# Layout therefore lives in inline CSS on <table>/<td>, whose styles are kept verbatim.
+# are dropped, and on non-table tags CSS such as display/overflow/opacity or properties with
+# Velocity variables (e.g. color:$mailColorPrimary) are removed.
+# Layout and dynamic colors therefore live in inline CSS on <table>/<td>, whose styles are kept verbatim.
 TABLE = "border-spacing:0;border-collapse:separate;"
 FULL_TABLE = f"width:100%;{TABLE}"
 
@@ -184,8 +185,9 @@ def p(text: str) -> str:
 
 def section(title: str) -> str:
     return (
-        f'<div style="margin:26px 0 12px 0;font-family:{FONT};font-size:12px;line-height:16px;font-weight:700;'
-        f'letter-spacing:1.5px;text-transform:uppercase;color:{BLUE};">{title}</div>'
+        f'<table style="{FULL_TABLE}"><tr><td style="padding:26px 0 12px 0;text-align:$mailAlign;'
+        f'font-family:{FONT};font-size:12px;line-height:16px;font-weight:700;'
+        f'letter-spacing:1.5px;text-transform:uppercase;color:{BLUE};">{title}</td></tr></table>'
     )
 
 
@@ -209,17 +211,19 @@ def details(rows: list[tuple[str, ...]], title: str | None = None) -> str:
         else:
             body.append(html)
     heading = (
-        f'<div style="margin:0 0 8px 0;font-family:{FONT};font-size:12px;line-height:16px;font-weight:700;'
-        f'letter-spacing:1.5px;text-transform:uppercase;color:{BLUE};">{title}</div>'
+        f'<tr><td style="padding:0 0 8px 0;text-align:$mailAlign;font-family:{FONT};font-size:12px;line-height:16px;'
+        f'font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:{BLUE};">{title}</td></tr>\n'
         if title
         else ""
     )
     rows_html = "\n".join(body)
-    table = f"""<table style="{FULL_TABLE}margin:4px 0 18px 0;background-color:#F2F7FD;{accent_border(BLUE)}border-radius:6px;">
-<tr><td style="padding:16px 20px;text-align:$mailAlign;">
-{heading}<table style="{TABLE}">
+    table = f"""<table style="{FULL_TABLE}margin:4px 0 18px 0;">
+<tr><td style="padding:16px 20px;text-align:$mailAlign;background-color:#F2F7FD;{accent_border(BLUE)}border-radius:6px;">
+<table style="{FULL_TABLE}">{heading}<tr><td>
+<table style="{TABLE}">
 {rows_html}
 </table>
+</td></tr></table>
 </td></tr>
 </table>"""
     if len(conditions) == len(rows):
@@ -244,14 +248,16 @@ def button(url: str, label: str) -> str:
 
 def link_fallback(text: str, url: str) -> str:
     return (
-        f'<p style="margin:0 0 16px 0;font-family:{FONT};font-size:13px;line-height:20px;color:{MUTED};">'
-        f'{text}<br/><a href="{url}" style="color:{BLUE};word-break:break-all;">{url}</a></p>'
+        f'<p style="margin:0 0 4px 0;font-family:{FONT};font-size:13px;line-height:20px;color:{MUTED};">{text}</p>'
+        f'<table style="{FULL_TABLE}"><tr><td style="padding:0 0 16px 0;text-align:$mailAlign;font-family:{FONT};'
+        f'font-size:13px;line-height:20px;color:{BLUE};word-break:break-all;">'
+        f'<a href="{url}" style="color:inherit;word-break:break-all;">{url}</a></td></tr></table>'
     )
 
 
 def note(text: str, accent: str = MAGENTA, background: str = "#FCF0FA") -> str:
-    return f"""<table style="{FULL_TABLE}margin:4px 0 18px 0;background-color:{background};{accent_border(accent)}border-radius:6px;">
-<tr><td style="padding:14px 20px;text-align:$mailAlign;font-family:{FONT};font-size:14px;line-height:21px;color:{INK};">{text}</td></tr>
+    return f"""<table style="{FULL_TABLE}margin:4px 0 18px 0;">
+<tr><td style="padding:14px 20px;text-align:$mailAlign;background-color:{background};{accent_border(accent)}border-radius:6px;font-family:{FONT};font-size:14px;line-height:21px;color:{INK};">{text}</td></tr>
 </table>"""
 
 
@@ -264,7 +270,10 @@ def quote(text: str) -> str:
 
 
 def subheading(text: str) -> str:
-    return f'<p style="margin:0 0 6px 0;font-family:{FONT};font-size:14px;line-height:20px;font-weight:700;color:{NAVY};">{text}</p>'
+    return (
+        f'<table style="{FULL_TABLE}"><tr><td style="padding:0 0 6px 0;text-align:$mailAlign;'
+        f'font-family:{FONT};font-size:14px;line-height:20px;font-weight:700;color:{NAVY};">{text}</td></tr></table>'
+    )
 
 
 def bullets(items: str) -> str:
@@ -292,14 +301,14 @@ def banner() -> str:
 </td>
 </tr>
 <tr>
-<td style="height:4px;line-height:4px;font-size:0;background-color:{MAGENTA};background-image:linear-gradient(90deg,{BLUE} 0%,{MAGENTA} 100%);">&nbsp;</td>
+<td style="width:100%;height:4px;line-height:4px;font-size:0;background-color:{MAGENTA};background-image:linear-gradient(90deg,{BLUE} 0%,{MAGENTA} 100%);">&nbsp;</td>
 </tr>"""
 
 
 def layout(inner: str, closing: bool) -> str:
     sign_off = (
         f'<p style="margin:26px 0 4px 0;font-family:{FONT};font-size:15px;line-height:23px;color:{INK};">$tx_closing</p>\n'
-        f'<p style="margin:0 0 24px 0;font-family:{FONT};font-size:15px;line-height:23px;font-weight:600;color:{NAVY};">{SIGNATURE}</p>\n'
+        f'<table style="{FULL_TABLE}"><tr><td style="padding:0 0 24px 0;text-align:$mailAlign;font-family:{FONT};font-size:15px;line-height:23px;font-weight:600;color:{NAVY};">{SIGNATURE}</td></tr></table>\n'
         if closing
         else ""
     )
@@ -314,7 +323,7 @@ def layout(inner: str, closing: bool) -> str:
 {sign_off}</td>
 </tr>
 <tr>
-<td style="direction:$mailFootDir;text-align:$mailFootAlign;padding:16px 36px;background-color:#F7F8FB;border-top:1px solid #E3E7EF;font-family:{FONT};font-size:12px;line-height:18px;color:{MUTED};">$tx_footer#if($mailSupportEmail && $mailSupportEmail != '') $tx_needHelp <a href="mailto:$mailSupportEmail" style="color:{BLUE};">$mailSupportEmail</a>#end</td>
+<td style="direction:$mailFootDir;text-align:$mailFootAlign;padding:16px 36px;background-color:#F7F8FB;border-top:1px solid #E3E7EF;font-family:{FONT};font-size:12px;line-height:18px;color:{MUTED};">$tx_footer#if($mailSupportEmail && $mailSupportEmail != '') $tx_needHelp <a href="mailto:$mailSupportEmail" style="color:inherit;text-decoration:underline;">$mailSupportEmail</a>#end</td>
 </tr>
 </table>
 </td>
@@ -323,7 +332,10 @@ def layout(inner: str, closing: bool) -> str:
 
 
 def greeting(text: str = "$tx_hello") -> str:
-    return f'<h1 style="margin:0 0 14px 0;font-family:{FONT};font-size:21px;line-height:28px;font-weight:600;color:{NAVY};">{text}</h1>'
+    return (
+        f'<table style="{FULL_TABLE}"><tr><td style="padding:0 0 14px 0;text-align:$mailAlign;'
+        f'font-family:{FONT};font-size:21px;line-height:28px;font-weight:600;color:{NAVY};">{text}</td></tr></table>'
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -391,9 +403,11 @@ _DOC_WRAPPER = re.compile(r"<!DOCTYPE[^>]*>|<!--.*?-->|</?html[^>]*>|<head>.*?</
 _HAS_MARKUP = re.compile(r"<(p|br|div|table|ul|li|b|strong|a)\b", re.I)
 
 
-def wrap_body(default_body: str, wrap_common: dict[str, Tr]) -> str:
+def wrap_body(default_body: str, wrap_common: dict[str, Tr], key: str | None = None) -> str:
     body = _DOC_WRAPPER.sub("", default_body or "").strip()
     body = _TEAM_SIGNATURE.sub(SIGNATURE, body)
+    if key == "new_machine_account_assigned":
+        body = body.replace("$data.ownerName", "$user.displayName")
     if not _HAS_MARKUP.search(body):
         body = f'<table style="{FULL_TABLE}"><tr><td style="white-space:pre-wrap;font-family:{FONT};font-size:14px;line-height:21px;color:{INK};">{body}</td></tr></table>'
     return (
@@ -583,7 +597,7 @@ def build() -> tuple[dict[str, dict], dict[str, dict], list[Rewrite]]:
     rewritten = {t.key for t in rewrites}
     for key, d in defaults.items():
         if key not in rewritten:
-            items[key] = payload(d, d["subject"], wrap_body(d["body"], wrap_common), {})
+            items[key] = payload(d, d["subject"], wrap_body(d["body"], wrap_common, key=key), {})
     return dict(sorted(items.items())), {t.name: t.sample for t in rewrites}, rewrites
 
 

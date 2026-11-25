@@ -123,6 +123,19 @@ OBJECT_TYPE = """
 _INVITATION_META = {"name": "User Invitation", "description": "Sent to invite a user to your SailPoint products."}
 _MONO_SPAN = f'<span style="font-family:{MONO};">{{}}</span>'
 
+# $__recipient.alias is often the account name (e.g. SuccessFactors/NERM), not the sign-in username. Prefer identity attributes.
+_INVITATION_USERNAME_PRELUDE = """
+#set($mailSignInUsername = "$__recipient.alias")
+#if($__util && $__recipient && $__recipient.id)
+#set($mailInviteIdentity = $__util.getIdentityDetailsByID($__recipient.id))
+#if($mailInviteIdentity && $mailInviteIdentity.attributes && $mailInviteIdentity.attributes.uid && $mailInviteIdentity.attributes.uid != '')
+#set($mailSignInUsername = "$mailInviteIdentity.attributes.uid")
+#elseif($mailInviteIdentity && $mailInviteIdentity.attributes && $mailInviteIdentity.attributes.username && $mailInviteIdentity.attributes.username != '')
+#set($mailSignInUsername = "$mailInviteIdentity.attributes.username")
+#end
+#end
+"""
+
 # Standard version: SailPoint's default invitation, same content and order, branded and translated.
 USER_INVITATION = Rewrite(
     key="user_invitation-custom",
@@ -163,9 +176,10 @@ USER_INVITATION = Rewrite(
             "Nadat u zich hebt geregistreerd, kunt u via deze koppeling naar $__global.productName:",
         ),
     },
+    prelude=_INVITATION_USERNAME_PRELUDE,
     content=f"""
 {p("$tx_intro")}
-{details([("$tx_userLabel", _MONO_SPAN.format("${__recipient.alias}"))])}
+{details([("$tx_userLabel", _MONO_SPAN.format("${mailSignInUsername}"))])}
 {button("${registrationUrl}", "$tx_cta")}
 {link_fallback("$tx_copyLink", "${registrationUrl}")}
 {link_fallback("$tx_signInLater", "${__global.productUrl}")}
@@ -177,10 +191,18 @@ USER_INVITATION = Rewrite(
 MY_APPS_URL = Setting("mailMyAppsUrl", "https://myapps.microsoft.com", "Microsoft My Apps address")
 SIGN_IN_DOMAIN = Setting("mailSignInDomain", "emea-tes-team.cloud", "domain of the sign-in email, after the username")
 
+_INVITATION_MY_APPS_PRELUDE = _INVITATION_USERNAME_PRELUDE + """
+#set($mailSignInEmail = "${mailSignInUsername}@${mailSignInDomain}")
+#if($mailInviteIdentity && $mailInviteIdentity.attributes && $mailInviteIdentity.attributes.userPrincipalName && $mailInviteIdentity.attributes.userPrincipalName != '')
+#set($mailSignInEmail = "$mailInviteIdentity.attributes.userPrincipalName")
+#end
+"""
+
 _STEP_ROW = (
     '<tr><td style="width:28px;vertical-align:top;padding:0 14px 14px 0;">'
-    f'<div style="width:28px;height:28px;line-height:28px;border-radius:14px;background-color:{NAVY};color:#FFFFFF;'
-    f'font-family:{FONT};font-size:13px;font-weight:600;text-align:center;">{{n}}</div></td>'
+    '<table style="border-spacing:0;border-collapse:separate;"><tr>'
+    f'<td style="width:28px;height:28px;line-height:28px;border-radius:14px;background-color:{NAVY};color:#FFFFFF;'
+    f'font-family:{FONT};font-size:13px;font-weight:600;text-align:center;">{{n}}</td></tr></table></td>'
     f'<td style="vertical-align:top;padding:4px 0 14px 0;font-family:{FONT};font-size:15px;line-height:22px;color:{INK};">$tx_step{{n}}</td></tr>'
 )
 
@@ -192,9 +214,15 @@ USER_INVITATION_MY_APPS = Rewrite(
     multilingual_subject=True,
     greet="${__recipient.name}",
     prelude=(
-        f"""#set($mailMyAppsLink = '<a href="URL" style="color:COLOR;font-weight:600;text-decoration:none;">Microsoft My Apps</a>')"""
-        "#set($mailMyAppsLink = $mailMyAppsLink.replace('URL', $mailMyAppsUrl).replace('COLOR', $mailColorAccent))"
+        _INVITATION_MY_APPS_PRELUDE
+        + '#set($mailMyAppsLink = \'<a href="URL" style="color:#0071CE;font-weight:600;text-decoration:none;">Microsoft My Apps</a>\')'
+        "#set($mailMyAppsLink = $mailMyAppsLink.replace('URL', $mailMyAppsUrl))"
     ),
+    sample={
+        "__recipient.alias": "Raymond Koch [Non-Employee Risk Management+ (People)]",
+        "identity.attributes.uid": "raymond.koch",
+        "identity.attributes.userPrincipalName": "raymond.koch@emea-tes-team.cloud",
+    },
     subject=(
         "Welcome to ${mailOrgName} – your access details",
         "Te damos la bienvenida a ${mailOrgName}: tus datos de acceso",
@@ -286,12 +314,12 @@ USER_INVITATION_MY_APPS = Rewrite(
     },
     content=f"""
 {p("$tx_intro")}
-{details([("$tx_emailLabel", _MONO_SPAN.format("${__recipient.alias}@${mailSignInDomain}")), ("$tx_userLabel", _MONO_SPAN.format("${__recipient.alias}"))], title="$tx_detailsTitle")}
+{details([("$tx_emailLabel", _MONO_SPAN.format("${mailSignInEmail}")), ("$tx_userLabel", _MONO_SPAN.format("${mailSignInUsername}"))], title="$tx_detailsTitle")}
 {section("$tx_stepsTitle")}
 <table style="width:100%;border-spacing:0;border-collapse:separate;">
 {"".join(_STEP_ROW.format(n=n) + chr(10) for n in range(1, 6))}</table>
 {button("${mailMyAppsUrl}", "$tx_cta")}
-{note(f'<strong style="color:{MAGENTA};">$tx_importantTitle:</strong> $tx_important')}
+{note('<strong style="color:#CC27B0;">$tx_importantTitle:</strong> $tx_important')}
 """,
 )
 
