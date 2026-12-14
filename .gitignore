@@ -45,6 +45,7 @@ __pycache__/
 venv/
 .apply-venv/
 .cursor/
+AGENTS.md
 
 # Entro Connect run artifacts
 entro-*.md
