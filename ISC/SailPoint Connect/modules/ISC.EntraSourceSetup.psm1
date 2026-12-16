@@ -810,11 +810,8 @@ function Set-EntroKeyVaultActivityLogs {
         [string]$DiagnosticSettingName = 'EntroKVActivityLogs'
     )
 
-    $logSettings = @(
-        (New-AzDiagnosticSettingLogSettingsObject -Enabled $true -CategoryGroup 'audit')
-        (New-AzDiagnosticSettingLogSettingsObject -Enabled $true -CategoryGroup 'allLogs')
-    )
-    $metricSettings = New-AzDiagnosticSettingMetricSettingsObject -Enabled $false -Category 'AllMetrics'
+    $logSettings = $null
+    $metricSettings = $null
 
     $results = [System.Collections.Generic.List[object]]::new()
     foreach ($vault in @($Vaults)) {
@@ -824,6 +821,13 @@ function Set-EntroKeyVaultActivityLogs {
         $vId = [string]$vault.ResourceId
         if (-not $PSCmdlet.ShouldProcess($vName, "Enable $DiagnosticSettingName diagnostic setting")) {
             continue
+        }
+        if ($null -eq $logSettings) {
+            $logSettings = @(
+                (New-AzDiagnosticSettingLogSettingsObject -Enabled $true -CategoryGroup 'audit')
+                (New-AzDiagnosticSettingLogSettingsObject -Enabled $true -CategoryGroup 'allLogs')
+            )
+            $metricSettings = New-AzDiagnosticSettingMetricSettingsObject -Enabled $false -Category 'AllMetrics'
         }
         if ($vSub) {
             $null = Set-AzContext -SubscriptionId $vSub -ErrorAction SilentlyContinue

@@ -966,7 +966,7 @@ function Get-SailPointConnectVersion {
         }
         catch {}
     }
-    return '1.18.0'
+    return '1.19.0'
 }
 
 function Write-OperatorFramedRow {

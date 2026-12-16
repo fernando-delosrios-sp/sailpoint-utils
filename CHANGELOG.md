@@ -4,6 +4,13 @@ All notable changes to **sailpoint-utils** — reusable SailPoint ISC/IIQ utilit
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates use ISO 8601.
 
+## 2026-12-16 · v1.19.0
+
+### Fixed
+
+- **Repository-wide script restoration (rollback of `ee53ada` deletions)**: Restored all 88 `.ps1` and `.sh` files accidentally deleted in commit `ee53ada`, including all 63 `ISC/SailPoint Connect/` launcher scripts, legacy implementation scripts, and test suite files, `ISC/Email Templates/Import-EmailTemplates.ps1`, `ISC/PowerShell Rule Template/` scripts, `ISC/Access Request Recommendations/Get-AccessRequestRecommendations.ps1`, Active Directory connector rules, Demo Data scripts, Entro Connect onboarding scripts, and Sentinel-Defender `deploy.sh`.
+- **SailPoint Connect — StrictMode & `-WhatIf` resilience**: Wrapped `Get-SailPointConnectVersionInstallRoots` in `@(...)` inside `Remove-SailPointConnectSessionModules` (`modules/ISC.OperatorToolchain.psm1`) to prevent single-root `.Count` failures during session reload, and deferred `New-AzDiagnosticSettingLogSettingsObject` / `New-AzDiagnosticSettingMetricSettingsObject` inside `Set-EntroKeyVaultActivityLogs` (`modules/ISC.EntraSourceSetup.psm1`) until after `ShouldProcess` so `-WhatIf` succeeds without `Az.Monitor` loaded.
+
 ## 2026-11-20 · v1.18.0
 
 ### Fixed

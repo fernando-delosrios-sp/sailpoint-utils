@@ -3,7 +3,7 @@
     RootModule = 'SailPoint.Connect.psm1'
 
     # Version number of this module.
-    ModuleVersion = '1.18.0'
+    ModuleVersion = '1.19.0'
 
     # Supported PSEditions
     CompatiblePSEditions = @('Core')
@@ -98,7 +98,7 @@
             # IconUri = ''
 
             # ReleaseNotes of this module
-            ReleaseNotes = 'Unified Entra application name input in Azure wizard definitions so combined Connector and Entro integrations prompt once for ApplicationName without redundant display name prompt.'
+            ReleaseNotes = 'Restored all SailPoint Connect launcher scripts, legacy implementation scripts, and test suite files removed in the Dec 14 cleanup commit.'
 
             # External help XML URI
             HelpInfoURI = 'https://github.com/sailpoint-oss/sailpoint-connect/tree/main/docs'

@@ -564,7 +564,7 @@ function Remove-SailPointConnectSessionModules {
     [CmdletBinding()]
     param()
 
-    $roots = Get-SailPointConnectVersionInstallRoots
+    $roots = @(Get-SailPointConnectVersionInstallRoots)
     if ($roots.Count -eq 0) { return }
 
     $loaded = @(Get-Module | Where-Object {
